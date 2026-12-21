@@ -14,4 +14,9 @@ class PricingTest {
     fun `rejects a discount over 100 percent`() {
         assertThrows<IllegalArgumentException> { discounted(1000, 101) }
     }
+
+    @Test
+    fun `a zero discount keeps the price`() {
+        assertEquals(1000, discounted(1000, 0))
+    }
 }
