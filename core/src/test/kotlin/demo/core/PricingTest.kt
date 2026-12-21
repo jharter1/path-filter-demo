@@ -19,4 +19,9 @@ class PricingTest {
     fun `a zero discount keeps the price`() {
         assertEquals(1000, discounted(1000, 0))
     }
+
+    @Test
+    fun `a full discount makes it free`() {
+        assertEquals(0, discounted(1000, 100))
+    }
 }
