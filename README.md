@@ -18,3 +18,5 @@ filters match:
 ./gradlew build      # needs JDK 17
 ./gradlew :app:run
 ```
+
+Run the tests with `./gradlew test`.
