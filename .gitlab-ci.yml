@@ -4,6 +4,15 @@
 # kotlin_sources, tests, build, documentation and ci as variables. Those variables don't exist
 # yet when GitLab evaluates `rules:`, so each job checks them at runtime and exits early.
 
+# Run merge request pipelines for MRs, and branch pipelines otherwise (never both). Without
+# this, GitLab only runs branch pipelines and CI_MERGE_REQUEST_DIFF_BASE_SHA is never set.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
 stages: [detect, build]
 
 detect-changes:
