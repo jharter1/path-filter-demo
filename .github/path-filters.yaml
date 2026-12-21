@@ -1,0 +1,33 @@
+# Copied from path-filter's examples/gradle-filters.yaml, plus `ci`.
+filters:
+  # Production Kotlin. Tests are recognised by Gradle source set, not by any `test` directory,
+  # because packages named `test` (e.g. .../core/data/test/FakeRepository.kt in a `*-test`
+  # module) are production code of that module.
+  kotlin_sources:
+    - "**/*.kt"
+    - "!**/src/test*/**"     # src/test, src/testDemo, src/testFixtures   (Android/JVM)
+    - "!**/src/*Test/**"     # src/androidTest, src/jvmTest               (Android/JVM)
+    - "!**/*Test/src/**"     # commonTest/src, jvmTest/src                (Multiplatform)
+    - "!*/test/**"           # a module-level test/ directory, e.g. guide/test
+    - "!buildSrc/**"         # build logic is covered by `build`
+    - "!build-logic/**"
+  tests:
+    - "**/src/test*/**/*.kt"
+    - "**/src/*Test/**/*.kt"
+    - "**/*Test/src/**/*.kt"
+    - "*/test/**/*.kt"
+  # Changes that alter what gets built without touching a .kt file: dependency bumps in the
+  # version catalog, plugin versions, Gradle properties, convention plugins.
+  build:
+    - "**/*.gradle.kts"
+    - "**/*.gradle"
+    - "**/gradle.properties"
+    - "gradle/**"            # wrapper and version catalog (libs.versions.toml)
+    - "buildSrc/**"
+    - "build-logic/**"
+  documentation:
+    - "**/*.md"
+    - "docs/**"
+  # The pipeline itself: run everything when it changes.
+  ci:
+    - ".github/**"
