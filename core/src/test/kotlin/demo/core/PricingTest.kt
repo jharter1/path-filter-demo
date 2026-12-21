@@ -27,6 +27,6 @@ class PricingTest {
 
     @Test
     fun `rounds half a cent up`() {
-        assertEquals(900, discountedRounded(999, 10))
+        assertEquals(896, discountedRounded(995, 10))  // 895.5 rounds up; discounted gives 895
     }
 }
