@@ -8,5 +8,5 @@ fun receipt(cents: Long, percent: Int): String {
 }
 
 fun main() {
-    println(receipt(1999, 10))
+    println(receipt(2499, 20))
 }
