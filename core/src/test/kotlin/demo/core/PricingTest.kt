@@ -7,7 +7,7 @@ import org.junit.jupiter.api.assertThrows
 class PricingTest {
     @Test
     fun `applies the discount`() {
-        assertEquals(750, discounted(1000, 25))
+        assertEquals(751, discounted(1000, 25))  // deliberately wrong
     }
 
     @Test
