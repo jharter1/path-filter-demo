@@ -1,0 +1,68 @@
+# The same gating as .github/workflows/ci.yml, on GitLab CI.
+#
+# detect-changes publishes filters.env as a dotenv report, so later jobs that `needs` it get
+# kotlin_sources, tests, build, documentation and ci as variables. Those variables don't exist
+# yet when GitLab evaluates `rules:`, so each job checks them at runtime and exits early.
+
+stages: [detect, build]
+
+detect-changes:
+  stage: detect
+  image: python:3.12-slim
+  variables:
+    GIT_DEPTH: 0
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git > /dev/null
+    - pip install --quiet "git+https://github.com/jharter1/path-filter.git@69ba7a9a83603d2e6105f91cc9095f51211c4f22"
+  script:
+    - |
+      BASE="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-$CI_COMMIT_BEFORE_SHA}"
+      # CI_COMMIT_BEFORE_SHA is all zeros on a branch's first push and in scheduled or
+      # manual pipelines. With no usable base, treat every tracked file as changed.
+      if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+        git -c core.quotePath=false diff --name-only "$BASE" "$CI_COMMIT_SHA" > changed.txt
+      else
+        echo "No usable base commit ('$BASE'); treating every file as changed"
+        git ls-files > changed.txt
+      fi
+      echo "Changed files:"; cat changed.txt
+    - path-filter -c .github/path-filters.yaml --files-from changed.txt -o filters.env -v
+  artifacts:
+    reports:
+      dotenv: filters.env
+
+gradle-build:
+  stage: build
+  needs: [detect-changes]
+  image: eclipse-temurin:17-jdk
+  script:
+    - |
+      if [ "$kotlin_sources$build$ci" = "falsefalsefalse" ]; then
+        echo "SKIPPED gradle-build: no source or build changes"; exit 0
+      fi
+    - ./gradlew assemble --console=plain
+    - echo "RAN gradle-build"
+
+gradle-test:
+  stage: build
+  needs: [detect-changes]
+  image: eclipse-temurin:17-jdk
+  script:
+    - |
+      if [ "$kotlin_sources$tests$build$ci" = "falsefalsefalsefalse" ]; then
+        echo "SKIPPED gradle-test: no source, test or build changes"; exit 0
+      fi
+    - ./gradlew test --console=plain
+    - echo "RAN gradle-test"
+
+docs:
+  stage: build
+  needs: [detect-changes]
+  image: alpine:3
+  script:
+    - |
+      if [ "$documentation" != "true" ]; then
+        echo "SKIPPED docs: no documentation changes"; exit 0
+      fi
+    - find . -name '*.md' -not -path './.git/*'
+    - echo "RAN docs"

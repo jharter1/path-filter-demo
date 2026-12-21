@@ -31,3 +31,4 @@ filters:
   # The pipeline itself: run everything when it changes.
   ci:
     - ".github/**"
+    - ".gitlab-ci.yml"
